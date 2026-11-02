@@ -13,6 +13,10 @@ export const YT_URL = "https://youtube.com/@danielbrown_ia";
 export const COMMUNITY_WA_URL =
   "https://chat.whatsapp.com/DILvLdiAGULEIUnPL5Ufe3?s=cl&p=i&mlu=4&ilr=4&iam=2";
 
+// Formación (sitio de Creadores Digitales IA) — botones del hub
+export const CLASE_GRATUITA_URL = "https://creadoresdigitalesia.com/clase-gratuita";
+export const FORMACION_URL = "https://creadoresdigitalesia.com/";
+
 // Masterclass gratuita. Todo lo que la página dice sobre la fecha (el contador,
 // "2 de noviembre", la etiqueta "2 nov") sale de estas dos constantes: si
 // cambia el día o se fija una hora de estreno, se toca solo aquí.

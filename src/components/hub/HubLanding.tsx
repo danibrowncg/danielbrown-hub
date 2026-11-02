@@ -6,7 +6,15 @@ import {
   YouTubeIcon,
   WhatsAppIcon,
 } from "./BrandIcons";
-import { IG_URL, TT_URL, YT_URL, WA_URL, COMMUNITY_WA_URL } from "@/lib/constants";
+import {
+  IG_URL,
+  TT_URL,
+  YT_URL,
+  WA_URL,
+  COMMUNITY_WA_URL,
+  CLASE_GRATUITA_URL,
+  FORMACION_URL,
+} from "@/lib/constants";
 import danielImg from "@/assets/daniel.webp";
 
 const socials = [
@@ -17,6 +25,19 @@ const socials = [
 ];
 
 const EASE = [0.23, 1, 0.32, 1] as const;
+
+/** Rótulo entre filetes: separa los dos caminos sin añadir altura a la página. */
+function SectionLabel({ children, variants }: { children: string; variants: Variants }) {
+  return (
+    <motion.div variants={variants} className="flex items-center gap-3">
+      <span aria-hidden="true" className="h-px flex-1 bg-ink/15" />
+      <h2 className="font-sans text-[11px] font-semibold uppercase leading-none tracking-[0.24em] text-ink/70">
+        {children}
+      </h2>
+      <span aria-hidden="true" className="h-px flex-1 bg-ink/15" />
+    </motion.div>
+  );
+}
 
 export function HubLanding() {
   const reduce = useReducedMotion();
@@ -42,7 +63,7 @@ export function HubLanding() {
   };
 
   return (
-    <main className="relative isolate z-10 flex min-h-[100dvh] flex-col items-center justify-center px-5 py-14 text-ink">
+    <main className="relative isolate z-10 flex min-h-[100dvh] flex-col items-center justify-center px-5 py-6 text-ink sm:py-14">
       {/* Sin tarjeta contenedora a propósito: el contenido respira directo sobre
           el fondo. Un marco extra aquí competía con los botones, que son lo
           único que esta página necesita que se mire. */}
@@ -61,7 +82,7 @@ export function HubLanding() {
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="relative grid h-[6.5rem] w-[6.5rem] place-items-center rounded-full sm:h-[7.5rem] sm:w-[7.5rem]"
+            className="relative grid h-20 w-20 place-items-center rounded-full sm:h-[7.5rem] sm:w-[7.5rem]"
             animate={reduce ? undefined : { y: [0, -7, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           >
@@ -80,7 +101,7 @@ export function HubLanding() {
               className="absolute inset-[3px] rounded-full bg-ink"
             />
             <div
-              className="relative h-24 w-24 overflow-hidden rounded-full sm:h-28 sm:w-28"
+              className="relative h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full sm:h-28 sm:w-28"
               style={{ isolation: "isolate" }}
             >
               <img
@@ -99,7 +120,7 @@ export function HubLanding() {
         {/* Disponibilidad */}
         <motion.div
           {...fadeUp(0.1)}
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-white shadow-[0_8px_24px_-12px_rgba(13,0,38,0.5)]"
+          className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-white shadow-[0_8px_24px_-12px_rgba(13,0,38,0.5)] sm:mt-5"
         >
           <span className="relative flex h-1.5 w-1.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-neon opacity-75" />
@@ -111,7 +132,7 @@ export function HubLanding() {
         {/* Nombre */}
         <motion.h1
           {...fadeUp(0.16)}
-          className="mt-3 font-display text-4xl tracking-wide text-brand-grad sm:text-5xl"
+          className="mt-2 font-display text-3xl tracking-wide text-brand-grad sm:mt-3 sm:text-5xl"
         >
           Daniel Brown
         </motion.h1>
@@ -119,7 +140,7 @@ export function HubLanding() {
         {/* Tagline */}
         <motion.p
           {...fadeUp(0.22)}
-          className="mt-3 max-w-[22rem] text-balance text-center text-sm leading-relaxed text-ink/70 sm:text-base"
+          className="mt-1.5 max-w-[22rem] text-center text-[13px] leading-snug text-ink/70 sm:mt-3 sm:text-base sm:leading-relaxed"
         >
           Diseño web y sistemas con IA para negocios.
           <br />
@@ -127,7 +148,7 @@ export function HubLanding() {
         </motion.p>
 
         {/* Redes */}
-        <motion.div {...fadeUp(0.32)} className="mt-6 flex items-center gap-3">
+        <motion.div {...fadeUp(0.32)} className="mt-3 flex items-center gap-3 sm:mt-6">
           {socials.map(({ label, href, Icon }) => (
             <a
               key={label}
@@ -148,24 +169,46 @@ export function HubLanding() {
           variants={listContainer}
           initial="hidden"
           animate="show"
-          className="mt-8 flex w-full flex-col gap-3.5"
+          className="mt-4 flex w-full flex-col sm:mt-8"
         >
-          <LinkButton variants={listItem} to="/servicios" title="Contratar mis servicios" />
-          <LinkButton variants={listItem} to="/masterclass" title="Masterclass gratuita" />
-          {/* Titila solo este: es lo que la mayoría viene buscando. */}
-          <LinkButton
-            variants={listItem}
-            href={COMMUNITY_WA_URL}
-            color="white"
-            title="Comunidad Gratuita"
-            pulse
-          />
+          <SectionLabel variants={listItem}>Para tu negocio</SectionLabel>
+          <div className="mt-2.5 sm:mt-3.5">
+            <LinkButton
+              variants={listItem}
+              to="/servicios"
+              color="white"
+              title="Contratar mis servicios"
+              compact
+            />
+          </div>
+
+          <div className="mt-4 sm:mt-6">
+            <SectionLabel variants={listItem}>Para aprender</SectionLabel>
+          </div>
+          <div className="mt-3.5 flex flex-col gap-2 sm:gap-3">
+            {/* El único amarillo y el único que titila: es el que debe destacar. */}
+            <LinkButton variants={listItem} href={CLASE_GRATUITA_URL} title="Clase gratuita" pulse />
+            <LinkButton
+              variants={listItem}
+              href={FORMACION_URL}
+              color="white"
+              title="Formación profesional"
+              compact
+            />
+            <LinkButton
+              variants={listItem}
+              href={COMMUNITY_WA_URL}
+              color="white"
+              title="Comunidad gratuita"
+              compact
+            />
+          </div>
         </motion.nav>
 
         {/* Footer */}
         <motion.footer
           {...fadeUp(0.8)}
-          className="mt-10 text-center text-xs text-ink/45"
+          className="mt-4 text-center text-xs text-ink/45 sm:mt-10"
         >
           © {new Date().getFullYear()} Daniel Brown · @danielbrown.ia
         </motion.footer>

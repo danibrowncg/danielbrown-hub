@@ -18,7 +18,7 @@ export function OpenInBrowserHint() {
   const reduce = useReducedMotion();
 
   return (
-    <div className="pointer-events-none fixed right-3 top-2 z-50 flex flex-col items-end sm:right-6 sm:top-4">
+    <div className="pointer-events-none fixed right-2 top-2 z-50 flex flex-col items-end sm:right-6 sm:top-4">
       {/* La flecha empuja hacia el rincón, que es donde está el menú "···" */}
       <motion.svg
         aria-hidden="true"
@@ -47,12 +47,12 @@ export function OpenInBrowserHint() {
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="-mt-1 max-w-[10.5rem] rounded-2xl bg-ink px-3.5 py-2 text-right shadow-[0_14px_34px_-16px_rgba(13,0,38,0.8)]"
+        className="-mt-1 max-w-[10.5rem] rounded-2xl bg-ink px-3 py-2 text-right sm:px-3.5 shadow-[0_14px_34px_-16px_rgba(13,0,38,0.8)]"
       >
         <p className="text-[10px] font-semibold uppercase leading-tight tracking-widest text-white/55">
           Toca ··· y elige
         </p>
-        <p className="mt-0.5 font-display text-[13px] uppercase leading-tight tracking-wide text-neon">
+        <p className="mt-0.5 font-display text-xs uppercase sm:text-[13px] leading-tight tracking-wide text-neon">
           Abrir en el navegador
         </p>
       </motion.div>

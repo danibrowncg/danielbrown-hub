@@ -18,6 +18,8 @@ interface LinkButtonProps {
   pulse?: boolean;
   /** Icono delante del texto, para anticipar a dónde lleva (p. ej. WhatsApp). */
   icon?: ReactNode;
+  /** Pastilla más baja: cabe más en pantalla y deja destacar a la principal. */
+  compact?: boolean;
   variants?: Variants;
 }
 
@@ -25,8 +27,8 @@ type Color = NonNullable<LinkButtonProps["color"]>;
 
 const colorClasses: Record<Color, string> = {
   neon: "bg-neon text-ink shadow-[0_10px_34px_-12px_rgba(231,255,0,0.6)] hover:shadow-[0_18px_54px_-8px_rgba(231,255,0,0.85)]",
-  // El botón secundario (Comunidad) es una pastilla NEGRA con letras blancas:
-  // contrasta con el blanco y deja respirar a los dos botones amarillos.
+  // El botón secundario es una pastilla NEGRA con letras blancas: contrasta con
+  // el blanco y deja que el amarillo quede solo para lo principal.
   white:
     "bg-ink text-white shadow-[0_10px_34px_-14px_rgba(13,0,38,0.5)] hover:shadow-[0_18px_54px_-10px_rgba(13,0,38,0.7)]",
 };
@@ -47,7 +49,7 @@ const arrowClasses: Record<Color, string> = {
  * Pastilla minimalista con barrido de brillo al hover, elevación y
  * press-feedback. Enlace interno o externo.
  */
-export function LinkButton({ title, to, href, color = "neon", pulse = false, icon, variants }: LinkButtonProps) {
+export function LinkButton({ title, to, href, color = "neon", pulse = false, icon, compact = false, variants }: LinkButtonProps) {
   const reduce = useReducedMotion();
   const isExternal = Boolean(href);
 
@@ -77,7 +79,7 @@ export function LinkButton({ title, to, href, color = "neon", pulse = false, ico
   );
 
   const className =
-    `group relative flex h-14 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background ${colorClasses[color]}`;
+    `group relative flex ${compact ? "h-12" : "h-14"} w-full items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background ${colorClasses[color]}`;
 
   // El halo del titileo es neón en ambos casos: sobre el fondo blanco del hub
   // un aro amarillo saliendo de la pastilla negra es justo lo que se ve desde
