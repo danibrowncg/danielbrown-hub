@@ -14,7 +14,7 @@ export const COMMUNITY_WA_URL =
   "https://chat.whatsapp.com/DILvLdiAGULEIUnPL5Ufe3?s=cl&p=i&mlu=4&ilr=4&iam=2";
 
 // Formación (sitio de Creadores Digitales IA) — botones del hub
-export const CLASE_GRATUITA_URL = "https://creadoresdigitalesia.com/clase-gratuita";
+export const RECURSOS_GRATUITOS_URL = "https://creadoresdigitalesia.com/gratis";
 export const FORMACION_URL = "https://creadoresdigitalesia.com/";
 
 // Masterclass gratuita. Todo lo que la página dice sobre la fecha (el contador,

@@ -12,7 +12,7 @@ import {
   YT_URL,
   WA_URL,
   COMMUNITY_WA_URL,
-  CLASE_GRATUITA_URL,
+  RECURSOS_GRATUITOS_URL,
   FORMACION_URL,
 } from "@/lib/constants";
 import danielImg from "@/assets/daniel.webp";
@@ -187,7 +187,7 @@ export function HubLanding() {
           </div>
           <div className="mt-3.5 flex flex-col gap-2 sm:gap-3">
             {/* El único amarillo y el único que titila: es el que debe destacar. */}
-            <LinkButton variants={listItem} href={CLASE_GRATUITA_URL} title="Clase gratuita" pulse />
+            <LinkButton variants={listItem} href={RECURSOS_GRATUITOS_URL} title="Recursos gratuitos" pulse />
             <LinkButton
               variants={listItem}
               href={FORMACION_URL}
