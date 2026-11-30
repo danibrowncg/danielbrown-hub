@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
-import { User, Store, Target, Check, Globe, Bot, Smartphone, Workflow, type LucideIcon } from "lucide-react";
+import { User, Store, Target, Check } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { WA_PHONE_RAW } from "@/lib/constants";
+import { SERVICIOS, PRESUPUESTOS, PRESUPUESTO_NOTA, openLeadWhatsApp } from "@/lib/lead";
 import danielImg from "@/assets/daniel.webp";
 
 interface WhatsAppLeadDialogProps {
@@ -16,44 +16,8 @@ interface WhatsAppLeadDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const phone = WA_PHONE_RAW.replace(/\D/g, "");
 const EASE = [0.23, 1, 0.32, 1] as const;
 const WA_GREEN = "#25D366";
-
-/** Servicios entre los que elige el visitante. El `label` viaja al mensaje. */
-const SERVICIOS: { id: string; label: string; Icon: LucideIcon; emoji: string }[] = [
-  { id: "web", label: "Una página web", Icon: Globe, emoji: "🌐" },
-  { id: "chatbot", label: "Un chatbot con IA", Icon: Bot, emoji: "🤖" },
-  { id: "app", label: "Una aplicación", Icon: Smartphone, emoji: "📱" },
-  { id: "sistema", label: "Un sistema automatizado", Icon: Workflow, emoji: "⚙️" },
-];
-
-/**
- * Mensaje-plantilla para wa.me.
- *
- * Los emojis que quedan son ETIQUETAS: cada uno marca un campo (quién, qué
- * negocio, para qué) y ayuda a leer el mensaje de un vistazo en WhatsApp. Nada
- * decorativo — el cierre iba con un corazón y se leía poco serio para un primer
- * contacto comercial.
- */
-function buildMessage(data: {
-  servicio: string;
-  nombre: string;
-  negocio: string;
-  objetivo: string;
-}) {
-  const s = SERVICIOS.find((x) => x.id === data.servicio);
-  return [
-    "¡Hola Daniel! 👋 Vengo desde tu web y quiero cotizar un proyecto.",
-    "",
-    `${s?.emoji ?? "💼"} *Quiero:* ${s?.label ?? "un proyecto"}`,
-    `👤 *Nombre:* ${data.nombre}`,
-    `🏢 *Mi negocio:* ${data.negocio}`,
-    `🎯 *Lo necesito para:* ${data.objetivo}`,
-    "",
-    "Quedo atento a tu respuesta.",
-  ].join("\n");
-}
 
 const fieldVariants: Variants = {
   hidden: { opacity: 0, y: 14 },
@@ -70,23 +34,15 @@ function LeadForm({ onDone }: { onDone: () => void }) {
   const [nombre, setNombre] = useState("");
   const [negocio, setNegocio] = useState("");
   const [objetivo, setObjetivo] = useState("");
+  const [presupuesto, setPresupuesto] = useState("");
 
-  const values = [servicio, nombre, negocio, objetivo];
+  const values = [servicio, nombre, negocio, objetivo, presupuesto];
   const complete = values.every((v) => v.trim() !== "");
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!complete) return;
-    const message = buildMessage({
-      servicio,
-      nombre: nombre.trim(),
-      negocio: negocio.trim(),
-      objetivo: objetivo.trim(),
-    });
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-    // Debe ir en el mismo gesto para no ser bloqueado por el popup blocker.
-    const win = window.open(url, "_blank", "noopener,noreferrer");
-    if (!win) window.location.href = url;
+    openLeadWhatsApp({ servicio, nombre, negocio, objetivo, presupuesto });
     onDone();
   };
 
@@ -207,8 +163,40 @@ function LeadForm({ onDone }: { onDone: () => void }) {
         </Field>
       </motion.div>
 
+      {/* Último paso: presupuesto. Al final, cuando ya contó su proyecto. */}
+      <motion.div {...anim(5)}>
+        <p className="mb-2 text-[13px] font-medium text-ink/70">¿Cuánto tienes pensado invertir?</p>
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="¿Cuánto tienes pensado invertir?">
+          {PRESUPUESTOS.map((p, i) => {
+            const activo = presupuesto === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={activo}
+                onClick={() => setPresupuesto(p.id)}
+                className={`rounded-xl border px-3 py-2.5 text-[13px] font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-neon ${
+                  i === PRESUPUESTOS.length - 1 ? "col-span-2" : ""
+                } ${
+                  activo
+                    ? "border-ink bg-ink text-white shadow-[0_10px_26px_-14px_rgba(13,0,38,0.6)]"
+                    : "border-ink/12 bg-ink/[0.02] text-ink/70 hover:border-ink/30 hover:bg-ink/[0.04]"
+                }`}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-2.5 text-xs leading-relaxed text-ink/60">
+          <span className="font-semibold text-ink">{PRESUPUESTO_NOTA.titulo}</span>{" "}
+          {PRESUPUESTO_NOTA.texto}
+        </p>
+      </motion.div>
+
       <motion.button
-        {...anim(5)}
+        {...anim(6)}
         type="submit"
         disabled={!complete}
         whileHover={complete && !reduce ? { scale: 1.02 } : undefined}

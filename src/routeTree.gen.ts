@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CotizarRouteImport } from './routes/cotizar'
 import { Route as DisenoWebRouteImport } from './routes/diseno-web'
 import { Route as MasterclassRouteImport } from './routes/masterclass'
 import { Route as MentoriaRouteImport } from './routes/mentoria'
@@ -20,6 +21,11 @@ import { Route as TkRouteImport } from './routes/tk'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CotizarRoute = CotizarRouteImport.update({
+  id: '/cotizar',
+  path: '/cotizar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisenoWebRoute = DisenoWebRouteImport.update({
@@ -55,6 +61,7 @@ const TkRoute = TkRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cotizar': typeof CotizarRoute
   '/diseno-web': typeof DisenoWebRoute
   '/masterclass': typeof MasterclassRoute
   '/mentoria': typeof MentoriaRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cotizar': typeof CotizarRoute
   '/diseno-web': typeof DisenoWebRoute
   '/masterclass': typeof MasterclassRoute
   '/mentoria': typeof MentoriaRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cotizar': typeof CotizarRoute
   '/diseno-web': typeof DisenoWebRoute
   '/masterclass': typeof MasterclassRoute
   '/mentoria': typeof MentoriaRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cotizar'
     | '/diseno-web'
     | '/masterclass'
     | '/mentoria'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cotizar'
     | '/diseno-web'
     | '/masterclass'
     | '/mentoria'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/cotizar'
     | '/diseno-web'
     | '/masterclass'
     | '/mentoria'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CotizarRoute: typeof CotizarRoute
   DisenoWebRoute: typeof DisenoWebRoute
   MasterclassRoute: typeof MasterclassRoute
   MentoriaRoute: typeof MentoriaRoute
@@ -128,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cotizar': {
+      id: '/cotizar'
+      path: '/cotizar'
+      fullPath: '/cotizar'
+      preLoaderRoute: typeof CotizarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/diseno-web': {
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CotizarRoute: CotizarRoute,
   DisenoWebRoute: DisenoWebRoute,
   MasterclassRoute: MasterclassRoute,
   MentoriaRoute: MentoriaRoute,
