@@ -1,9 +1,9 @@
-import { Globe, Bot, Smartphone, Workflow, type LucideIcon } from "lucide-react";
+import { Globe, Bot, Smartphone, Workflow, Code2, PenLine, type LucideIcon } from "lucide-react";
 import { WA_PHONE_RAW } from "@/lib/constants";
 
 /**
- * Datos del formulario de cotización. Los usan el modal de /servicios y la
- * página /cotizar: si cambia una opción o el mensaje, cambia en los dos.
+ * Datos del formulario de cotización. Los usan /cotizar (la de Instagram) y
+ * /servicios/cotizar: si cambia una opción o el mensaje, cambia en las dos.
  */
 
 /** Servicios entre los que elige el visitante. El `label` viaja al mensaje. */
@@ -12,7 +12,13 @@ export const SERVICIOS: { id: string; label: string; Icon: LucideIcon; emoji: st
   { id: "chatbot", label: "Un chatbot con IA", Icon: Bot, emoji: "🤖" },
   { id: "app", label: "Una aplicación", Icon: Smartphone, emoji: "📱" },
   { id: "sistema", label: "Un sistema automatizado", Icon: Workflow, emoji: "⚙️" },
+  { id: "software", label: "Un software a medida", Icon: Code2, emoji: "💻" },
+  // "Otro" pide escribir qué busca: lo escrito reemplaza la etiqueta en el mensaje.
+  { id: "otro", label: "Otro", Icon: PenLine, emoji: "💡" },
 ];
+
+/** Id de la opción que pide escribir el servicio. */
+export const SERVICIO_OTRO = "otro";
 
 /**
  * Rangos de inversión. Van sueltos, sin atarlos a un tipo de proyecto: Daniel
@@ -43,6 +49,8 @@ export const PRESUPUESTO_NOTA = {
 
 export interface LeadData {
   servicio: string;
+  /** Lo que escribió si eligió "Otro". */
+  otro: string;
   nombre: string;
   negocio: string;
   objetivo: string;
@@ -63,7 +71,7 @@ export function buildLeadMessage(data: LeadData) {
   return [
     "¡Hola Daniel! 👋 Vengo desde tu web y quiero cotizar un proyecto.",
     "",
-    `${s?.emoji ?? "💼"} *Quiero:* ${s?.label ?? "un proyecto"}`,
+    `${s?.emoji ?? "💼"} *Quiero:* ${servicioTexto(data)}`,
     `👤 *Nombre:* ${data.nombre.trim()}`,
     `🏢 *Mi negocio:* ${data.negocio.trim()}`,
     `🎯 *Lo necesito para:* ${data.objetivo.trim()}`,
@@ -71,6 +79,12 @@ export function buildLeadMessage(data: LeadData) {
     "",
     "Quedo atento a tu respuesta.",
   ].join("\n");
+}
+
+/** Lo que quiere, en palabras: la etiqueta, o lo que escribió si eligió "Otro". */
+export function servicioTexto(data: Pick<LeadData, "servicio" | "otro">) {
+  if (data.servicio === SERVICIO_OTRO) return data.otro.trim() || "Otro";
+  return SERVICIOS.find((x) => x.id === data.servicio)?.label ?? "un proyecto";
 }
 
 /**

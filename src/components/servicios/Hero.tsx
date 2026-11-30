@@ -1,5 +1,4 @@
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { GradientBlob } from "@/components/primitives/GradientBlob";
@@ -13,21 +12,9 @@ export function Hero() {
   const reduce = useReducedMotion();
   const { openLead } = useWhatsAppLead();
 
-  // El hero se desvanece y retrocede a medida que se hace scroll.
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  // Retroceso sutil: nunca oculta contenido que sigue en pantalla.
-  const opacity = useTransform(scrollYProgress, [0.3, 1], [1, 0.4]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.97]);
-  const y = useTransform(scrollYProgress, [0, 1], [0, 30]);
-  const scrollStyle = reduce ? undefined : { opacity, scale, y };
 
   return (
     <section
-      ref={sectionRef}
       className="relative isolate flex flex-col overflow-hidden px-5 pt-16 pb-8 sm:px-8 lg:px-16"
     >
       <GradientBlob className="-left-32 top-10 h-80 w-80" />
@@ -78,7 +65,7 @@ export function Hero() {
       </motion.div>
 
       {/* headline */}
-      <motion.div style={scrollStyle} className="relative z-10 mt-6 flex-1">
+      <motion.div className="relative z-10 mt-6 flex-1">
         <h1 className="font-display text-[15vw] leading-[0.95] tracking-tight text-ink sm:text-7xl md:text-8xl lg:text-[8.5rem]">
           {title.map((word, i) => (
             <motion.span

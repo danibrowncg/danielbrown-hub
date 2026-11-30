@@ -20,17 +20,13 @@ export function AboutDaniel() {
         <Reveal direction="scale" className="relative z-10 mx-auto">
           <ScrollParallax distance={40} className="relative">
             {/* Halo blanco sutil (pulsa en opacidad) */}
-            <motion.span
+            <span
               aria-hidden="true"
-              className="absolute -inset-1 -z-10 rounded-full bg-ink/10 blur-2xl"
-              animate={reduce ? undefined : { opacity: [0.35, 0.6, 0.35] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="halo-pulse absolute -inset-1 -z-10 rounded-full bg-ink/10 blur-2xl"
             />
-            {/* Marco circular con anillo aurora girando + flotación */}
+            {/* Marco circular con anillo aurora girando + flotación (en CSS) */}
             <motion.div
-              className="relative grid aspect-square w-48 place-items-center rounded-full sm:w-60 lg:w-[19rem]"
-              animate={reduce ? undefined : { y: [0, -10, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+              className="float-y relative grid aspect-square w-48 place-items-center rounded-full sm:w-60 lg:w-[19rem]"
               whileHover={reduce ? undefined : { scale: 1.03 }}
             >
               <span

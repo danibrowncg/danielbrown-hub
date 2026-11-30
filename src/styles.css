@@ -302,3 +302,37 @@
     animation: none;
   }
 }
+
+/* ---------- Adornos continuos de /servicios ----------
+   Antes eran animaciones de motion con repeat: Infinity, que se calculan en
+   JavaScript en cada cuadro y frenaban el scroll en móvil. En CSS, con solo
+   transform y opacity, las mueve el compositor sin tocar el hilo principal. */
+@keyframes blob-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(30px, -20px, 0) scale(1.08); }
+  66% { transform: translate3d(-10px, 10px, 0) scale(0.95); }
+}
+.blob-drift { animation: blob-drift 14s ease-in-out infinite; will-change: transform; }
+
+@keyframes float-y {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+.float-y { animation: float-y 5s ease-in-out infinite; }
+
+@keyframes halo-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.6; }
+}
+.halo-pulse { animation: halo-pulse 4s ease-in-out infinite; }
+
+/* Empujón hacia arriba a la derecha cada 3,5 s (1,5 s de gesto + pausa). */
+@keyframes nudge-ne {
+  0%, 43%, 100% { transform: translate3d(0, 0, 0); }
+  21% { transform: translate3d(3px, -3px, 0); }
+}
+.nudge-ne { animation: nudge-ne 3.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blob-drift, .float-y, .halo-pulse, .nudge-ne { animation: none; }
+}

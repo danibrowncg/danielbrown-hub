@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, CornerDownLeft, Pencil } from "lucide-react";
+import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { Highlight } from "@/components/primitives/Highlight";
 import {
   SERVICIOS,
   PRESUPUESTOS,
   PRESUPUESTO_NOTA,
+  SERVICIO_OTRO,
+  servicioTexto,
   openLeadWhatsApp,
   type LeadData,
 } from "@/lib/lead";
@@ -13,7 +16,7 @@ import danielImg from "@/assets/daniel.webp";
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 const WA_GREEN = "#25D366";
-const LETRAS = "ABCDE";
+const LETRAS = "ABCDEF";
 
 /** Pasos con pregunta, en orden. 0 es la portada y TOTAL + 1 el resumen. */
 const PREGUNTAS = ["servicio", "nombre", "negocio", "objetivo", "presupuesto"] as const;
@@ -25,10 +28,10 @@ const AVANCE_MS = 420;
 
 type Campo = keyof LeadData;
 
-const vacio: LeadData = { servicio: "", nombre: "", negocio: "", objetivo: "", presupuesto: "" };
+const vacio: LeadData = { servicio: "", otro: "", nombre: "", negocio: "", objetivo: "", presupuesto: "" };
 
 /** Mínimo de letras de cada respuesta escrita para dejar avanzar. */
-const MINIMO: Partial<Record<Campo, number>> = { nombre: 2, negocio: 2, objetivo: 3 };
+const MINIMO: Partial<Record<Campo, number>> = { otro: 3, nombre: 2, negocio: 2, objetivo: 3 };
 
 function listo(campo: Campo, datos: LeadData) {
   return datos[campo].trim().length >= (MINIMO[campo] ?? 1);
@@ -41,9 +44,22 @@ function listo(campo: Campo, datos: LeadData) {
  * los DM de Instagram antes de escribirle a Daniel por WhatsApp. Por eso la
  * última pregunta es el presupuesto, y por eso la página termina abriendo
  * WhatsApp con todo ya redactado.
+ *
+ * La misma página vive también en /servicios/cotizar, a donde llevan los
+ * botones de la landing. Ahí recibe `salida`: aparece "Volver" y el logo
+ * regresa a la landing. En /cotizar no hay salida a propósito.
  */
-export function CotizarLanding() {
+export function CotizarLanding({ salida }: { salida?: "/servicios" } = {}) {
   const reduce = useReducedMotion();
+  const router = useRouter();
+  const puedeVolver = useCanGoBack();
+  // Si vino de la landing, "atrás" del historial la recupera en el mismo punto
+  // del scroll; si entró directo, se navega a ella.
+  const salir = () => {
+    if (!salida) return;
+    if (puedeVolver) router.history.back();
+    else router.navigate({ to: salida });
+  };
   const [paso, setPaso] = useState(0);
   // 1 avanza, -1 retrocede: decide hacia dónde se va la pregunta que sale.
   const [dir, setDir] = useState(1);
@@ -100,8 +116,42 @@ export function CotizarLanding() {
             <Opciones
               opciones={SERVICIOS.map((s) => ({ id: s.id, label: s.label, Icon: s.Icon }))}
               valor={datos.servicio}
-              onElegir={(v) => elegir("servicio", v)}
+              onElegir={(v) => {
+                // "Otro" no avanza solo: primero tiene que escribir qué busca.
+                if (v === SERVICIO_OTRO) {
+                  clearTimeout(avance.current);
+                  poner("servicio", v);
+                } else elegir("servicio", v);
+              }}
             />
+            <AnimatePresence initial={false}>
+              {datos.servicio === SERVICIO_OTRO ? (
+                <motion.div
+                  key="otro"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6, transition: { duration: 0.15 } }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  // En el móvil el campo y su botón quedan bajo el borde: se traen a la vista.
+                  onAnimationComplete={() =>
+                    document
+                      .getElementById("cotizar-otro")
+                      ?.scrollIntoView({ block: "end", behavior: reduce ? "auto" : "smooth" })
+                  }
+                  id="cotizar-otro"
+                  className="mt-6 scroll-mb-6"
+                >
+                  <p className="mb-2 text-sm font-medium text-ink/60">¿Qué estás buscando?</p>
+                  <Texto
+                    valor={datos.otro}
+                    onCambio={(v) => poner("otro", v)}
+                    onListo={siguiente}
+                    puede={listo("otro", datos)}
+                    placeholder="Cuéntamelo en pocas palabras"
+                  />
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
           </Pregunta>
         );
       case "nombre":
@@ -177,24 +227,22 @@ export function CotizarLanding() {
         sale: { opacity: 0, transition: { duration: 0.12 } },
       }
     : {
-        entra: (d: number) => ({ opacity: 0, y: d * 36, filter: "blur(6px)" }),
+        entra: (d: number) => ({ opacity: 0, y: d * 36 }),
         quieto: {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           transition: { duration: 0.5, ease: EASE, staggerChildren: 0.06, delayChildren: 0.04 },
         },
         sale: (d: number) => ({
           opacity: 0,
           y: d * -24,
-          filter: "blur(4px)",
           transition: { duration: 0.22, ease: [0.4, 0, 1, 1] },
         }),
       };
 
   return (
     <main className="relative isolate z-10 flex min-h-[100dvh] flex-col text-ink">
-      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-20 bg-background/95">
         <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-5">
           <div className="w-24">
             <AnimatePresence initial={false}>
@@ -212,12 +260,36 @@ export function CotizarLanding() {
                   <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
                   Atrás
                 </motion.button>
+              ) : salida ? (
+                <motion.button
+                  key="volver"
+                  type="button"
+                  onClick={salir}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  transition={{ duration: 0.25, ease: EASE }}
+                  className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink/70 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
+                  Volver
+                </motion.button>
               ) : null}
             </AnimatePresence>
           </div>
-          <span className="font-display text-lg tracking-wider">
-            Daniel Brown<span className="text-brand-grad">.</span>
-          </span>
+          {salida ? (
+            <Link
+              to={salida}
+              aria-label="Volver a la página de servicios"
+              className="rounded-md font-display text-lg tracking-wider transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+            >
+              Daniel Brown<span className="text-brand-grad">.</span>
+            </Link>
+          ) : (
+            <span className="font-display text-lg tracking-wider">
+              Daniel Brown<span className="text-brand-grad">.</span>
+            </span>
+          )}
           <div className="w-24 text-right">
             {enPregunta ? (
               <span className="font-display text-sm tracking-wider text-ink/60 tabular-nums">
@@ -385,6 +457,8 @@ function Opciones({
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Escribiendo (p. ej. en "Otro") las letras son texto, no atajos.
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea")) return;
       const i = LETRAS.indexOf(e.key.toUpperCase());
       if (i >= 0 && i < opciones.length) onElegir(opciones[i].id);
     };
@@ -395,7 +469,7 @@ function Opciones({
   return (
     <motion.div
       role="radiogroup"
-      className="grid gap-2.5 sm:grid-cols-2"
+      className="grid gap-2 sm:grid-cols-2 sm:gap-2.5"
       initial="entra"
       animate="quieto"
       variants={{ quieto: { transition: { staggerChildren: 0.05, delayChildren: 0.18 } } }}
@@ -411,7 +485,7 @@ function Opciones({
             onClick={() => onElegir(o.id)}
             variants={hijo}
             whileTap={reduce ? undefined : { scale: 0.98 }}
-            className={`group relative flex min-h-[3.75rem] items-center gap-3.5 rounded-2xl border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
+            className={`group relative flex min-h-[3.25rem] items-center gap-3.5 rounded-2xl border px-4 py-3 text-left transition-[background-color,border-color,color,box-shadow] duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 ${
               opciones.length % 2 === 1 && i === opciones.length - 1 ? "sm:col-span-2" : ""
             } ${
               activo
@@ -569,7 +643,7 @@ function Resumen({
 }) {
   const reduce = useReducedMotion();
   const filas: { paso: number; etiqueta: string; valor: string }[] = [
-    { paso: 1, etiqueta: "Quiero", valor: SERVICIOS.find((s) => s.id === datos.servicio)?.label ?? "" },
+    { paso: 1, etiqueta: "Quiero", valor: servicioTexto(datos) },
     { paso: 2, etiqueta: "Nombre", valor: datos.nombre.trim() },
     { paso: 3, etiqueta: "Negocio", valor: datos.negocio.trim() },
     { paso: 4, etiqueta: "Lo necesito para", valor: datos.objetivo.trim() },

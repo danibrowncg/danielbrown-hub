@@ -81,14 +81,9 @@ export function ProjectsCarousel() {
             />
             <Instagram className="relative h-4 w-4 shrink-0 text-neon" strokeWidth={2} />
             <span className="relative whitespace-nowrap">Ver más proyectos</span>
-            <motion.span
-              aria-hidden="true"
-              className="relative inline-block"
-              animate={reduce ? undefined : { x: [0, 3, 0], y: [0, -3, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2, ease: "easeInOut" }}
-            >
+            <span aria-hidden="true" className="nudge-ne relative inline-block">
               <ArrowUpRight className="h-4 w-4 text-neon" strokeWidth={2.5} />
-            </motion.span>
+            </span>
           </motion.a>
         </Reveal>
       </div>

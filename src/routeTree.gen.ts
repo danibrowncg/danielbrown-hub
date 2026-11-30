@@ -17,6 +17,7 @@ import { Route as MentoriaRouteImport } from './routes/mentoria'
 import { Route as ServiciosRouteImport } from './routes/servicios'
 import { Route as SistemasRouteImport } from './routes/sistemas'
 import { Route as TkRouteImport } from './routes/tk'
+import { Route as ServiciosCotizarRouteImport } from './routes/servicios_.cotizar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const TkRoute = TkRouteImport.update({
   path: '/tk',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServiciosCotizarRoute = ServiciosCotizarRouteImport.update({
+  id: '/servicios_/cotizar',
+  path: '/servicios/cotizar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/servicios': typeof ServiciosRoute
   '/sistemas': typeof SistemasRoute
   '/tk': typeof TkRoute
+  '/servicios/cotizar': typeof ServiciosCotizarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/servicios': typeof ServiciosRoute
   '/sistemas': typeof SistemasRoute
   '/tk': typeof TkRoute
+  '/servicios/cotizar': typeof ServiciosCotizarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/servicios': typeof ServiciosRoute
   '/sistemas': typeof SistemasRoute
   '/tk': typeof TkRoute
+  '/servicios_/cotizar': typeof ServiciosCotizarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/servicios'
     | '/sistemas'
     | '/tk'
+    | '/servicios/cotizar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/servicios'
     | '/sistemas'
     | '/tk'
+    | '/servicios/cotizar'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/servicios'
     | '/sistemas'
     | '/tk'
+    | '/servicios_/cotizar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   ServiciosRoute: typeof ServiciosRoute
   SistemasRoute: typeof SistemasRoute
   TkRoute: typeof TkRoute
+  ServiciosCotizarRoute: typeof ServiciosCotizarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/servicios_/cotizar': {
+      id: '/servicios_/cotizar'
+      path: '/servicios/cotizar'
+      fullPath: '/servicios/cotizar'
+      preLoaderRoute: typeof ServiciosCotizarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServiciosRoute: ServiciosRoute,
   SistemasRoute: SistemasRoute,
   TkRoute: TkRoute,
+  ServiciosCotizarRoute: ServiciosCotizarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

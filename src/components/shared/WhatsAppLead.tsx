@@ -1,34 +1,29 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  type ReactNode,
-} from "react";
-import { WhatsAppLeadDialog } from "./WhatsAppLeadDialog";
+import { createContext, useContext, useEffect, useCallback, type ReactNode } from "react";
+import { useRouter } from "@tanstack/react-router";
 
 const LeadContext = createContext<{ openLead: () => void }>({
   openLead: () => {},
 });
 
-/** Abre el formulario breve que precede a la redirección a WhatsApp. */
+/** Lleva al formulario de cotización, que termina en WhatsApp. */
 export const useWhatsAppLead = () => useContext(LeadContext);
 
 /**
- * Envuelve la landing y captura un lead mínimo (servicio, nombre, negocio,
- * objetivo) antes de mandar al usuario a WhatsApp con un mensaje ya escrito.
+ * Envuelve la landing de servicios: todos sus botones de acción llevan a
+ * /servicios/cotizar, el formulario a pantalla completa (antes abrían un modal).
  *
- * Ya no recibe `variant`: al unificarse las dos landings en una sola, el tipo
- * de proyecto lo elige el propio visitante dentro del formulario.
+ * Precarga esa ruta al montar para que el salto sea inmediato.
  */
 export function WhatsAppLeadProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const openLead = useCallback(() => setOpen(true), []);
+  const router = useRouter();
+  const openLead = useCallback(() => {
+    router.navigate({ to: "/servicios/cotizar" });
+  }, [router]);
 
-  return (
-    <LeadContext.Provider value={{ openLead }}>
-      {children}
-      <WhatsAppLeadDialog open={open} onOpenChange={setOpen} />
-    </LeadContext.Provider>
-  );
+  useEffect(() => {
+    const id = setTimeout(() => router.preloadRoute({ to: "/servicios/cotizar" }).catch(() => {}), 2500);
+    return () => clearTimeout(id);
+  }, [router]);
+
+  return <LeadContext.Provider value={{ openLead }}>{children}</LeadContext.Provider>;
 }
